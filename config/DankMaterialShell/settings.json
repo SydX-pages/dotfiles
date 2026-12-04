@@ -779,6 +779,7 @@
       "showOnLastDisplay": true,
       "position": 1,
       "mode": "compact",
+      "middleClickAction": "close",
       "taskbarAlign": "center",
       "widgetExpansion": "popout",
       "iconSize": 60,
@@ -1104,5 +1105,6 @@
     }
   ],
   "widgetColorMode": "default",
-  "focusRingEnabled": true
+  "focusRingEnabled": true,
+  "batteryChargeLimit": 80
 }

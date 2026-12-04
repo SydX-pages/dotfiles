@@ -1,3 +1,5 @@
 [user]
 	email = xusyd1222@gmail.com
 	name = SydX-pages
+[credential]
+	helper = libsecret
