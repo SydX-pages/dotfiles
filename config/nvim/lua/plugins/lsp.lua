@@ -31,7 +31,11 @@ return {
             "neovim/nvim-lspconfig",
         },
         config = function()
-            require("mason-lspconfig").setup({})
+            -- rust-analyzer 在 ARM 上是 rustup 空壳（会报 Unknown binary），
+            -- 而且用户选择用 rust-glancer，故排除它的自动启用
+            require("mason-lspconfig").setup({
+                automatic_enable = { exclude = { "rust_analyzer" } },
+            })
 
             local function find_tsdk(root_dir)
                 local candidates = {
@@ -56,7 +60,9 @@ return {
                 end
             end
 
-            vim.lsp.config("astro", { before_init = with_tsdk() })
+            -- 不要覆盖 astro 的 before_init：mason-lspconfig 会用它定位
+            -- astro-language-server 自带的 typescript（优先项目本地的），
+            -- 覆盖后 tsdk 可能为空，astro-ls 会拒绝 initialize。
             vim.lsp.config("ts_ls", { before_init = with_tsdk() })
         end,
     },
@@ -99,6 +105,32 @@ return {
                         buffer = ev.buf,
                         desc = "[LSP] Show diagnostic",
                     })
+
+                    -- inlay hints 是 LSP 可选能力：只有服务端声明了
+                    -- inlayHintProvider 才处理（rust-glancer / clangd / lua_ls ...）。
+                    -- 默认按行显示；\il 按行、\ia 全部、\io 关闭，各自独立。
+                    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+                    if client and client.server_capabilities.inlayHintProvider then
+                        local inlay_line = require("inlay_line")
+                        inlay_line.set(ev.buf, "line")
+
+                        local function set_mode(mode, label)
+                            inlay_line.set(ev.buf, mode)
+                            vim.notify("inlay hints: " .. label, vim.log.levels.INFO)
+                        end
+
+                        vim.keymap.set("n", "<leader>il", function()
+                            set_mode("line", "current line")
+                        end, { buffer = ev.buf, desc = "[LSP] Inlay hints: current line" })
+
+                        vim.keymap.set("n", "<leader>ia", function()
+                            set_mode("all", "all")
+                        end, { buffer = ev.buf, desc = "[LSP] Inlay hints: all" })
+
+                        vim.keymap.set("n", "<leader>io", function()
+                            set_mode("off", "off")
+                        end, { buffer = ev.buf, desc = "[LSP] Inlay hints: off" })
+                    end
                 end,
             })
             local esp_clangd = vim.fn.glob(

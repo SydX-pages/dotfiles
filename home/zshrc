@@ -5,7 +5,7 @@ export QT_QPA_PLATFORMTHEME=gtk3
 set -o vi
 
 #custom_scripts
-export PATH="$HOME/.local/bin/:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # ranger
 ranger_cd() {

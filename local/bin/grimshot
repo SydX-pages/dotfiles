@@ -1,0 +1,64 @@
+#!/bin/bash
+
+# f: fullscreen
+# s: selection
+
+SAVE_DIR="$HOME/Pictures/Screenshots"
+TMP_DIR="/tmp"
+SAVE_NAME="grimshot_$(date +"%Y-%m-%d-%H:%M:%SZ")"
+SAVE_PATH="$SAVE_DIR/$SAVE_NAME.png"
+TMP_PATH="$TMP_DIR/$SAVE_NAME.png"
+
+cmd=$1
+
+case "$cmd" in
+    -f)
+        grim - | tee "$TMP_PATH" | swappy  -f -
+        notify-send -i "$TMP_PATH" "Grimshot" "Done!"
+        rm $TMP_PATH
+        ;;
+    -s)
+        if geom=$(slurp) ;then
+            grim -g "$geom" - | tee "$TMP_PATH" | swappy -f -
+            notify-send -i "$TMP_PATH" "Done!"
+            rm $TMP_PATH
+        else
+            notify-send "Grimshot" "Cancelled"
+        fi
+        ;;
+esac
+
+#
+#
+# cmd=$(echo "$1" | sed "s/^-*//g")
+#
+# case "$cmd" in
+#     fs|sf)
+#         grim - | tee "$SAVE_PATH" | wl-copy
+#         notify-send -i "$SAVE_PATH" "grimshot" "Screenshot saved to \n $SAVE_PATH"
+#         ;;
+#     fc|cf)
+#         grim - | tee "$TMP_PATH" | wl-copy
+#         notify-send -i "$TMP_PATH" "Screenshot copied"
+#         rm $TMP_PATH
+#         ;;
+#     rs|sr)
+#         if geom=$(slurp) ;then
+#             grim -g "$geom" - | tee "$SAVE_DIR/$SAVE_NAME.png" | wl-copy
+#             notify-send -i "$SAVE_PATH" "grimshot" "Screenshot saved to \n $SAVE_PATH"
+#
+#         else
+#             notify-send "grimshot" "grimshot cancelled"
+#         fi
+#         ;;
+#     rc|cr)
+#         if geom=$(slurp) ;then
+#             grim -g "$(slurp)" - | tee "$TMP_PATH" | wl-copy
+#             notify-send -i "$TMP_PATH" "Screenshot copied"
+#             rm $TMP_PATH
+#         else
+#             notify-send "grimshot" "grimshot cancelled"
+#         fi
+#         ;;
+# esac
+

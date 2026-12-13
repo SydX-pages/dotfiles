@@ -34,6 +34,7 @@ return {
                     json = { "clang-format" },
                     jsonc = { "prettier" },
                     astro = { "prettier" },
+                    rust = { "rustfmt" }
                 },
                 format_on_save = {
                     lsp_fallback = true,

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.2
+Name=Cloudflare One Client
+Comment=View the current status of the WARP Tunnel
+Exec=/bin/warp-taskbar
+StartupNotify=false
+Keywords=warp teams cloudflare vpn
+Icon=zero-trust-orange
+Terminal=false
+StartupWMClass=warp-taskbar
+DBusActivatable=true

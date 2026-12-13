@@ -11,3 +11,6 @@ PS1='[\u@\h \W]\$ '
 
 
 . "$HOME/.cargo/env"
+
+# nvm: 默认版本的 bin 进 PATH（见 ~/.config/nvm-path.sh）
+[ -f "$HOME/.config/nvm-path.sh" ] && . "$HOME/.config/nvm-path.sh"

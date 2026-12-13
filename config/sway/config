@@ -6,12 +6,12 @@ set $term foot
 # 注意 sway 的语法是 `input <identifier> events disabled|enabled`，
 # 不能写成 `input <identifier> disable`（后者运行时会报 Unknown/invalid command）。
 # 内建键盘的 identifier 是 0:0:cros_ec；可用 `swaymsg -t get_inputs` 确认。
-bindswitch tablet:on exec systemctl --user start tablet-rotate.service; input 0:0:cros_ec events disabled; exec /home/sydx/.config/sway/osk.sh show; exec notify-send 'tablet on'
-bindswitch tablet:off exec systemctl --user stop tablet-rotate.service; input 0:0:cros_ec events enabled; exec /home/sydx/.config/sway/osk.sh hide; exec notify-send 'tablet off'
+bindswitch tablet:on exec systemctl --user start tablet-rotate.service; input 0:0:cros_ec events disabled; exec $HOME/.config/sway/osk.sh show; exec notify-send 'tablet on'
+bindswitch tablet:off exec systemctl --user stop tablet-rotate.service; input 0:0:cros_ec events enabled; exec $HOME/.config/sway/osk.sh hide; exec notify-send 'tablet off'
 
 # 屏幕键盘（wvkbd）手动开关：$mod+Shift+o
 # 中英文输入仍走 fcitx5 —— wvkbd 只负责画键盘和注入按键
-bindsym $mod+Shift+o exec /home/sydx/.config/sway/osk.sh toggle
+bindsym $mod+Shift+o exec $HOME/.config/sway/osk.sh toggle
 
 ### 由 i3wm 配置转换而来（原始文件备份为 config.i3-orig.bak）
 ### 语法见 man 5 sway
@@ -28,10 +28,10 @@ set $menu rofi -show
 include /etc/sway/config.d/*
 
 ### Output
-# 缩放 1.75：2400x1600 → 逻辑 1371x914
-output eDP-1 scale 1.75
+# 缩放 
+output eDP-1 scale 1.5
 # 壁纸由 swaybg（output bg）负责
-output * bg /home/sydx/Pictures/WallPapers/IMG_3534.PNG fill
+output * bg $HOME/Pictures/WallPapers/wallhaven-2krvx6.jpg fill
 
 # 换壁纸可手动执行：
 #   swaymsg output "*" bg /path/to/image fill
@@ -61,17 +61,26 @@ input type:touchpad {
 # 三指上划 = rofi 启动器；三指下划 = Esc（wtype 注入按键）。
 bindgesture swipe:3:up    exec rofi -show
 bindgesture swipe:3:down  exec wtype -k Escape
-bindgesture swipe:3:left  exec /home/sydx/.config/sway/workspace-switch.py prev
-bindgesture swipe:3:right exec /home/sydx/.config/sway/workspace-switch.py next
+# bindgesture swipe:3:left  exec $HOME/.config/sway/workspace-switch.py prev
+bindgesture swipe:3:left  exec $HOME/.local/bin/prev-ws
+# bindgesture swipe:3:right exec $HOME/.config/sway/workspace-switch.py next
+bindgesture swipe:3:right exec $HOME/.local/bin/next-ws
 
 # 四指上划：新建工作区；四指下划：rofi 电源菜单
-bindgesture swipe:4:up    exec /home/sydx/.config/sway/new-workspace.py
-bindgesture swipe:4:down  exec /home/sydx/.config/rofi/scripts/powermenu.sh
-bindgesture swipe:4:left  exec /home/sydx/.config/sway/workspace-switch.py prev
-bindgesture swipe:4:right exec /home/sydx/.config/sway/workspace-switch.py next
+# bindgesture swipe:4:up    exec $HOME/.config/sway/new-workspace.py
+bindgesture swipe:4:up    exec $HOME/.local/bin/new-ws
+bindgesture swipe:4:down  exec $HOME/.config/rofi/scripts/powermenu.sh
+# bindgesture swipe:4:left  exec $HOME/.config/sway/workspace-switch.py prev
+bindgesture swipe:4:left  exec $HOME/.local/bin/prev-ws
+
+# bindgesture swipe:4:right exec $HOME/.config/sway/workspace-switch.py next
+bindgesture swipe:4:right exec $HOME/.local/bin/next-ws
+
 
 # 新建工作区的键盘快捷键（和四指上划等价）
-bindsym $mod+Ctrl+n exec /home/sydx/.config/sway/new-workspace.py
+# bindsym $mod+Ctrl+n exec $HOME/.config/sway/new-workspace.py
+bindsym $mod+Ctrl+n exec $HOME/.local/bin/new-ws
+
 
 # 触摸屏：sway 的 bindgesture 只管触摸板，触摸屏由 screen-gestures.py 读取
 # /dev/input/event*（只读、不 grab，不影响正常触摸）后调用 swaymsg / rofi。
@@ -89,6 +98,10 @@ exec sh -c 'pgrep -x mako >/dev/null || exec mako'
 exec fcitx5 --replace -d
 exec dbus-update-activation-environment --systemd XMODIFIERS=@im=fcitx GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx
 exec systemctl --user import-environment XMODIFIERS GTK_IM_MODULE QT_IM_MODULE
+
+# Cutefish 应用通过 org.cutefish.Services.Appearance 读取 DarkMode，
+# 不启动它就会退回到浅色主题。只启动一次，避免 reload 时重复。
+exec sh -c 'busctl --user status org.cutefish.Services >/dev/null 2>&1 || exec cutefish-services'
 
 exec tailscale systray
 
@@ -137,17 +150,17 @@ bindsym $mod+Shift+p exec foot bash btop            # 进程列表
 #   swaymsg output "*" bg /path/to/image fill
 # 电源菜单：waybar 电池下拉栏里的电源按钮，或四指下划
 # rofi 备用启动器：bindsym $mod+q exec rofi -show drun
-bindsym Ctrl+Shift+A exec flameshot gui
-bindsym Ctrl+Shift+space exec flameshot full
+bindsym Ctrl+Shift+A exec "~/.local/bin/grimshot -s"
+bindsym Ctrl+Shift+space exec "~/.local/bin/grimshot -f"
 bindsym $mod+z exec firefox
-bindsym $mod+backslash exec caja
-bindsym $mod+semicolon exec mate-system-monitor
+bindsym $mod+backslash exec cutefish-filemanager
+bindsym $mod+semicolon exec cutefish-system-monitor
 # bindsym $mod+comma exec nmtui
 # 本机没装的：flatpak io.missioncenter.MissionCenter（进程列表已改用 btop）
 #   flatpak install flathub io.missioncenter.MissionCenter
 
 # 触摸板开关（原 TouchpadSwitch 脚本用 xinput，Wayland 下无效）
-bindsym $mod+x exec /home/sydx/.config/sway/toggle-touchpad.sh
+bindsym $mod+x exec $HOME/.config/sway/toggle-touchpad.sh
 
 # 音量 / 亮度（Wayland 下用 --locked，wpctl 替代 pamixer）
 bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -341,7 +354,7 @@ mode "system" {
 bindsym --locked XF86PowerOff exec "systemctl suspend"
 
 # 闲置：5 分钟锁屏，10 分钟熄屏
-# 锁屏壁纸和桌面壁纸一样（IMG_3534.PNG），看起来只是「变暗」，不是卡死。
+# 锁屏壁纸和桌面壁纸一样（wallhaven-2krvx6.jpg），看起来只是「变暗」，不是卡死。
 # resume 只负责点亮屏幕；真正 suspend/resume（合盖、systemctl suspend）前先锁屏。
 # 事件名是 after-resume（连字符），写成 after_resume swayidle 会直接退出。
 #
@@ -351,11 +364,11 @@ bindsym --locked XF86PowerOff exec "systemctl suspend"
 # 只是 DPMS 熄屏再亮屏不会触发它，那种情况属于上面的 resume。
 
 exec swayidle -w \
-        timeout 300 'swaylock -f -i /home/sydx/Pictures/WallPapers/IMG_3534.PNG' \
+        timeout 300 'swaylock -f -i $HOME/Pictures/WallPapers/wallhaven-2krvx6.jpg' \
         timeout 360 'swaymsg "output * dpms off"' \
         resume 'swaymsg "output * dpms on"' \
-        before-sleep 'swaylock -f -i /home/sydx/Pictures/WallPapers/IMG_3534.PNG' \
-        after-resume '/home/sydx/.local/bin/x11-probe.sh'
+        before-sleep 'swaylock -f -i $HOME/Pictures/WallPapers/wallhaven-2krvx6.jpg' \
+        after-resume '$HOME/.local/bin/x11-probe.sh'
 
 ### Resize
 bindsym $mod+r mode "resize"
@@ -387,24 +400,26 @@ mode "resize" {
 ### Autostart
 # 开机 / 每次 reload 都按当前平板开关状态补齐：
 # 处理“开机时已经是平板模式”以及 reload 后 sway 把 input events 重置为 enabled 的情况。
-exec_always /home/sydx/.config/sway/tablet-state.py
+exec_always $HOME/.config/sway/tablet-state.py
 
 # 触摸屏手势（触摸板手势由上面的 bindgesture 处理）
 exec systemctl --user start screen-gestures.service
 
 
-exec "/home/sydx/.local/bin/tsoff"
-# exec "/home/sydx/.local/bin/tson"
-# exec "/home/sydx/.local/bin/ProxyPreSet"    # 该脚本当前不存在
+exec "$HOME/.local/bin/tsoff"
+# exec "$HOME/.local/bin/tson"
+# exec "$HOME/.local/bin/ProxyPreSet"    # 该脚本当前不存在
 
 # Cloudflare WARP 任务栏托盘。systemd 的 warp-taskbar.service 在 GDM+sway 会话里
 # 不一定能等到 graphical-session.target，所以这里兜底启动；先 pgrep 避免 reload 后重复。
 exec sh -c 'pgrep -x warp-taskbar >/dev/null || exec warp-taskbar'
 
 ### Gaps（sway 不支持负数 outer gap）
-gaps inner 6
-gaps outer 2
-smart_gaps on
+# 仿 niri：窗口之间（inner）和屏幕四周（outer）都留空隙。
+# smart_gaps 必须 off，否则工作区只有一个窗口时它会无视 outer gap 贴满屏幕。
+gaps inner 4
+gaps outer 4
+smart_gaps off
 
 mode "gaps" {
     bindsym o mode "gaps_outer"
